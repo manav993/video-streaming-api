@@ -1,0 +1,51 @@
+@startuml Component Diagram - Error Scenarios
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title User Registration - ERROR SCENARIOS ❌
+
+skinparam component {
+    BackgroundColor<<controller>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<repository>> LightYellow
+    BackgroundColor<<database>> LightCoral
+    BackgroundColor<<exception>> LightPink
+}
+
+actor "Client" as Client
+
+package "Spring Boot Application" {
+    
+    component "UserController\n@RestController" <<controller>> as Controller
+    
+    component "UserService\n@Service" <<service>> as Service
+    
+    component "UserRepository\n@Repository" <<repository>> as Repository
+    
+    component "ApiExceptionHandler\n@RestControllerAdvice" <<exception>> as ExceptionHandler
+}
+
+database "H2 Database\nusers | payments" <<database>> as DB
+
+note top of Client
+  **ERROR SCENARIO 1:**
+  ❌ Invalid Input (Validation Failure)
+end note
+
+Client -down-> Controller : **[1] REQUEST**\nPOST /users\n{\n  "username": "ab",  ❌ Too short (min 3)\n  "email": "invalid-email",  ❌ Invalid format\n  "password": "123",  ❌ Too short (min 8)\n  "dateOfBirth": "2020-01-01"\n}
+
+Controller -down-> Controller : **[2] Validation**\n@Valid annotation triggers\nJakarta Validation\n❌ VALIDATION FAILED
+
+Controller -right-> ExceptionHandler : **[3] Exception**\nMethodArgumentNotValidException\n• Username too short\n• Invalid email format\n• Password too short
+
+ExceptionHandler -up-> Client : **[4] ERROR RESPONSE**\n❌ 400 Bad Request\n{\n  "message": "Validation failed",\n  "errors": [\n    "Username must be 3-50 characters",\n    "Email must be valid",\n    "Password must be 8-100 characters"\n  ]\n}
+
+note right of ExceptionHandler
+  **Error Type:** Validation Error
+  **HTTP Status:** 400 Bad Request
+  **Caught By:** @Valid annotation
+  **Handler:** ApiExceptionHandler
+end note
+
+@enduml
+

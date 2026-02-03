@@ -1,0 +1,95 @@
+@startuml Component Diagram - Success Flow
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title User Registration - SUCCESS SCENARIO ✅
+
+skinparam component {
+    BackgroundColor<<controller>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<repository>> LightYellow
+    BackgroundColor<<database>> LightCoral
+}
+
+actor "Client" as Client
+
+package "Spring Boot Application" {
+    
+    component "UserController\n@RestController" <<controller>> as Controller
+    
+    component "UserService\n@Service" <<service>> as Service
+    
+    component "UserRepository\n@Repository" <<repository>> as Repository
+    
+    component "UserMapper\n@Component" as Mapper
+    
+    component "Utilities\n(Sanitizer, Masker, Encoder)" as Utils
+}
+
+database "H2 Database\nusers | payments" <<database>> as DB
+
+' REQUEST FLOW (numbered)
+Client -down-> Controller : **[1] REQUEST**\nPOST /users\n{\n  "username": "johndoe",\n  "email": "john@example.com",\n  "password": "SecurePass123",\n  "dateOfBirth": "1990-01-15",\n  "creditCardNumber": "1234567812345678"\n}
+
+Controller -down-> Service : **[2] Call**\nregisterUser(request)\n✅ Validation passed
+
+Service -right-> Utils : **[3] Sanitize**\n• username: "johndoe" → "johndoe"\n• email: "JOHN@EXAMPLE.COM" → "john@example.com"\n✅ Inputs cleaned
+
+Service -down-> Service : **[4] Age Check**\nAge = 2026 - 1990 = 36\n✅ Age >= 18 (PASS)
+
+Service -down-> Mapper : **[5] Convert**\nDTO → Entity\n✅ Mapping successful
+
+Service -right-> Utils : **[6] Hash Password**\n"SecurePass123" → "$2a$10$..."\n✅ BCrypt hash created
+
+Service -down-> Repository : **[7] Save**\nsave(user)\n✅ Ready to insert
+
+Repository -down-> DB : **[8] INSERT**\nINSERT INTO users (\n  username, email, password_hash,\n  date_of_birth, credit_card_number\n)\n✅ No constraint violations
+
+' RESPONSE FLOW (numbered)
+DB -up-> Repository : **[9] Return**\nUser (id=1, username="johndoe", ...)\n✅ Saved successfully
+
+Repository -up-> Service : **[10] Return**\nUser entity with ID\n✅ Database operation complete
+
+Service -down-> Mapper : **[11] Convert**\nEntity → DTO\n✅ Mapping to response
+
+Service -right-> Utils : **[12] Mask**\n"1234567812345678" → "****5678"\n✅ Credit card masked
+
+Service -up-> Controller : **[13] Return**\nUserResponse {\n  id: 1,\n  username: "johndoe",\n  email: "john@example.com",\n  creditCardNumber: "****5678"\n}
+
+Controller -up-> Client : **[14] RESPONSE**\n✅ 201 Created\n{\n  "id": 1,\n  "username": "johndoe",\n  "email": "john@example.com",\n  "dateOfBirth": "1990-01-15",\n  "creditCardNumber": "****5678"\n}
+
+note right of Client
+  **SUCCESS SCENARIO:**
+  ✅ Valid input data
+  ✅ Age >= 18
+  ✅ Unique username
+  ✅ Unique email
+  ✅ Unique credit card
+  
+  **Result:**
+  201 Created
+  User registered successfully
+end note
+
+note bottom of DB
+  **Database State:**
+  ✅ New user inserted
+  ✅ ID auto-generated
+  ✅ Password hashed
+  ✅ All constraints satisfied
+end note
+
+note left of Service
+  **Business Logic Checks:**
+  ✅ 1. Validate input format
+  ✅ 2. Sanitize inputs
+  ✅ 3. Check age >= 18
+  ✅ 4. Hash password
+  ✅ 5. Save to database
+  ✅ 6. Mask sensitive data
+  
+  **All checks PASSED!**
+end note
+
+@enduml
+

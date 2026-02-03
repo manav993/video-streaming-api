@@ -1,0 +1,63 @@
+@startuml Component Diagram - Error Scenario 2
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title User Registration - ERROR SCENARIO 2: Underage User ❌
+
+skinparam component {
+    BackgroundColor<<controller>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<exception>> LightPink
+}
+
+actor "Client" as Client
+
+package "Spring Boot Application" {
+    
+    component "UserController\n@RestController" <<controller>> as Controller
+    
+    component "UserService\n@Service" <<service>> as Service
+    
+    component "ApiExceptionHandler\n@RestControllerAdvice" <<exception>> as ExceptionHandler
+    
+    component "Utilities\n(Sanitizer)" as Utils
+}
+
+note top of Client
+  **ERROR SCENARIO 2:**
+  ❌ Underage User (Age < 18)
+end note
+
+Client -down-> Controller : **[1] REQUEST**\nPOST /users\n{\n  "username": "younguser",\n  "email": "young@example.com",\n  "password": "SecurePass123",\n  "dateOfBirth": "2010-01-01"  ❌ Age = 16\n}
+
+Controller -down-> Service : **[2] Call**\nregisterUser(request)\n✅ Validation passed
+
+Service -right-> Utils : **[3] Sanitize**\nInputs cleaned\n✅ Sanitization successful
+
+Service -down-> Service : **[4] Age Check**\nAge = 2026 - 2010 = 16\n❌ Age < 18 (FAIL)
+
+Service -right-> Service : **[5] Throw Exception**\nthrow new UnderageException(\n  "User must be at least 18 years old"\n)
+
+Service -up-> ExceptionHandler : **[6] Exception**\nUnderageException caught
+
+ExceptionHandler -up-> Client : **[7] ERROR RESPONSE**\n❌ 403 Forbidden\n{\n  "message": "User must be at least 18 years old"\n}
+
+note right of ExceptionHandler
+  **Error Type:** Business Rule Violation
+  **HTTP Status:** 403 Forbidden
+  **Caught By:** Service layer
+  **Handler:** ApiExceptionHandler
+  **Reason:** Age < 18
+end note
+
+note left of Service
+  **Age Validation:**
+  Current Year: 2026
+  Birth Year: 2010
+  Age: 2026 - 2010 = 16
+  
+  ❌ 16 < 18 → REJECTED
+end note
+
+@enduml
+

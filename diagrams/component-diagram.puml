@@ -1,0 +1,86 @@
+@startuml Component Diagram - Simple
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title Video Streaming API - Component Architecture (Simplified)
+
+skinparam component {
+    BackgroundColor<<controller>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<repository>> LightYellow
+    BackgroundColor<<database>> LightCoral
+}
+
+actor "Client" as Client
+
+package "Spring Boot Application" {
+
+    component "UserController\n@RestController" <<controller>> as Controller
+
+    component "UserService\n@Service" <<service>> as Service
+
+    component "UserRepository\n@Repository" <<repository>> as Repository
+
+    component "UserMapper\n@Component" as Mapper
+
+    component "Utilities\n(Sanitizer, Masker, Encoder)" as Utils
+}
+
+database "H2 Database\nusers | payments" <<database>> as DB
+
+' REQUEST FLOW (numbered)
+Client -down-> Controller : **[1] REQUEST**\nPOST /users\n{username, email, password, ...}
+
+Controller -down-> Service : **[2] Call**\nregisterUser(request)
+
+Service -right-> Utils : **[3] Sanitize**\ntrim, lowercase, normalize
+
+Service -down-> Mapper : **[4] Convert**\nDTO → Entity
+
+Service -right-> Utils : **[5] Hash Password**\nBCrypt encoding
+
+Service -down-> Repository : **[6] Save**\nsave(user)
+
+Repository -down-> DB : **[7] INSERT**\nINSERT INTO users
+
+' RESPONSE FLOW (numbered)
+DB -up-> Repository : **[8] Return**\nUser (with ID)
+
+Repository -up-> Service : **[9] Return**\nUser entity
+
+Service -down-> Mapper : **[10] Convert**\nEntity → DTO
+
+Service -right-> Utils : **[11] Mask**\nCredit card masking
+
+Service -up-> Controller : **[12] Return**\nUserResponse
+
+Controller -up-> Client : **[13] RESPONSE**\n201 Created\n{id, username, email, ...}
+
+note right of Client
+  **API Endpoints:**
+  POST /users - Register user
+  GET /users - List users
+  POST /payments - Create payment
+end note
+
+note bottom of DB
+  **Tables:**
+  • users (username, email, password_hash, ...)
+  • payments (user_id, amount, ...)
+
+  **Constraints:**
+  • Unique: username, email
+  • Check: age >= 18
+end note
+
+note left of Service
+  **Business Logic:**
+  1. Validate age >= 18
+  2. Sanitize inputs
+  3. Hash password
+  4. Save to database
+  5. Mask sensitive data
+end note
+
+@enduml
+

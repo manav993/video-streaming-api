@@ -1,0 +1,98 @@
+@startuml Activity Diagram
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title User Registration - Activity Diagram
+
+start
+
+:Client sends POST /users request;
+
+partition "Controller Layer" {
+    :Receive HTTP request;
+    :Trigger @Valid annotation;
+    
+    if (Jakarta Validation passes?) then (yes)
+        :Call UserService.registerUser();
+    else (no)
+        :Return 400 Bad Request;
+        stop
+    endif
+}
+
+partition "Service Layer" {
+    :Sanitize inputs;
+    note right
+        • Trim username
+        • Convert username to lowercase
+        • Normalize email (trim + lowercase)
+        • Trim credit card number
+    end note
+    
+    :Check age requirement;
+    
+    if (Age >= 18?) then (yes)
+        :Hash password with BCrypt;
+    else (no)
+        :Throw UnderageException;
+        :Return 403 Forbidden;
+        stop
+    endif
+    
+    :Convert DTO to Entity;
+    note right
+        UserMapper.toEntity()
+        • Map fields
+        • Set password hash
+    end note
+}
+
+partition "Repository Layer" {
+    :Call UserRepository.save();
+}
+
+partition "Database Layer" {
+    :Execute INSERT INTO users;
+    
+    if (Unique constraint violated?) then (yes)
+        if (Constraint = uq_users_username?) then (yes)
+            :Throw DataIntegrityViolationException;
+            :Return 409 Conflict\n"Username already exists";
+            stop
+        elseif (Constraint = uq_users_email?) then (yes)
+            :Throw DataIntegrityViolationException;
+            :Return 409 Conflict\n"Email already registered";
+            stop
+        elseif (Constraint = uq_users_credit_card?) then (yes)
+            :Throw DataIntegrityViolationException;
+            :Return 409 Conflict\n"Credit card already registered";
+            stop
+        endif
+    else (no)
+        :Insert successful;
+        :Return User entity with ID;
+    endif
+}
+
+partition "Service Layer" {
+    :Convert Entity to DTO;
+    note right
+        UserMapper.toResponse()
+        • Map fields
+        • Mask credit card
+          (1234567812345678 → ****5678)
+    end note
+    
+    :Return UserResponse;
+}
+
+partition "Controller Layer" {
+    :Return 201 Created;
+}
+
+:Client receives response;
+
+stop
+
+@enduml
+

@@ -1,0 +1,99 @@
+@startuml Payment Creation Sequence Diagram
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+
+title Payment Creation Flow - Video Streaming API
+
+actor "Client" as Client
+participant "PaymentController" as Controller
+participant "PaymentService" as Service
+participant "UserRepository" as UserRepo
+participant "PaymentMapper" as Mapper
+participant "PaymentRepository" as PaymentRepo
+database "H2 Database" as DB
+participant "ApiExceptionHandler" as ExceptionHandler
+
+== Successful Payment ==
+
+Client -> Controller: POST /payments\n{creditCardNumber, amount}
+activate Controller
+
+Controller -> Controller: @Valid triggers\nJakarta Validation
+note right: Validates:\n- Credit card (16 digits)\n- Amount (positive decimal)
+
+Controller -> Service: createPayment(request)
+activate Service
+
+Service -> UserRepo: findByCreditCardNumber(creditCard)
+activate UserRepo
+
+UserRepo -> DB: SELECT * FROM users\nWHERE credit_card_number = ?
+activate DB
+
+alt Credit Card Not Found
+    DB --> UserRepo: Empty result
+    deactivate DB
+    UserRepo --> Service: Optional.empty()
+    deactivate UserRepo
+    
+    Service -> Service: throw CreditCardNotFoundException
+    Service --> ExceptionHandler: CreditCardNotFoundException
+    activate ExceptionHandler
+    ExceptionHandler --> Client: 404 Not Found\n{"message": "Credit card not found"}
+    deactivate ExceptionHandler
+    deactivate Service
+    deactivate Controller
+    
+else Credit Card Found
+    DB --> UserRepo: User record
+    deactivate DB
+    UserRepo --> Service: Optional<User>
+    deactivate UserRepo
+    
+    Service -> Service: Extract userId from User
+    
+    Service -> Mapper: toEntity(request, userId)
+    activate Mapper
+    Mapper -> Mapper: Set createdAt = Instant.now()
+    Mapper --> Service: Payment entity
+    deactivate Mapper
+    
+    Service -> PaymentRepo: save(payment)
+    activate PaymentRepo
+    
+    PaymentRepo -> DB: INSERT INTO payments\n(user_id, credit_card_number, amount, created_at)
+    activate DB
+    
+    alt Amount <= 0 (Check Constraint Violation)
+        DB --> PaymentRepo: DataIntegrityViolationException
+        PaymentRepo --> Service: DataIntegrityViolationException
+        Service --> ExceptionHandler: DataIntegrityViolationException
+        activate ExceptionHandler
+        ExceptionHandler --> Client: 409 Conflict\n{"message": "Amount must be positive"}
+        deactivate ExceptionHandler
+        deactivate DB
+        deactivate PaymentRepo
+        deactivate Service
+        deactivate Controller
+    else Success
+        DB --> PaymentRepo: Saved Payment (with ID)
+        deactivate DB
+        PaymentRepo --> Service: Payment entity
+        deactivate PaymentRepo
+        
+        Service -> Mapper: toResponse(payment)
+        activate Mapper
+        Mapper --> Service: PaymentResponse
+        deactivate Mapper
+        
+        Service --> Controller: PaymentResponse
+        deactivate Service
+        
+        Controller --> Client: 201 Created\n{id, userId, creditCardNumber, amount, createdAt}
+        deactivate Controller
+    end
+end
+
+@enduml
+

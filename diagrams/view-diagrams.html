@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Streaming API - UML Diagrams</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .diagram-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .diagram-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .diagram-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .diagram-card h2 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+        
+        .diagram-card p {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .diagram-card img {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .diagram-card img:hover {
+            transform: scale(1.02);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+        
+        .instructions {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .instructions h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+            color: #333;
+        }
+        
+        .instructions code {
+            background: #f7fafc;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #e53e3e;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.9;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            overflow: auto;
+        }
+        
+        .modal-content {
+            margin: 2% auto;
+            display: block;
+            max-width: 95%;
+            max-height: 95%;
+        }
+        
+        .close {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #bbb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Video Streaming API</h1>
+            <p class="subtitle">UML Diagrams & Architecture Documentation</p>
+        </header>
+        
+        <div class="instructions">
+            <h2>🚀 How to View Diagrams</h2>
+            <ol>
+                <li>Click on any diagram below to view it in full screen</li>
+                <li>Use the <strong>"View in PlantUML"</strong> button to edit the diagram online</li>
+                <li>Use the <strong>"Download PNG"</strong> button to save for presentations</li>
+                <li>All diagram source files are in <code>.puml</code> format in the diagrams folder</li>
+            </ol>
+        </div>
+
+        <div class="diagram-grid">
+            <!-- Sequence Diagram - User Registration -->
+            <div class="diagram-card">
+                <h2>1️⃣ User Registration Flow</h2>
+                <p>Complete sequence diagram showing user registration with validation, password hashing, and error handling.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="User Registration Sequence" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="user-registration-sequence.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+
+            <!-- Payment Sequence -->
+            <div class="diagram-card">
+                <h2>2️⃣ Payment Creation Flow</h2>
+                <p>Sequence diagram showing payment processing with credit card validation and error handling.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="Payment Sequence" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="payment-sequence.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+
+            <!-- Class Diagram -->
+            <div class="diagram-card">
+                <h2>3️⃣ Class Diagram</h2>
+                <p>Complete class structure showing all layers, relationships, and dependencies in the application.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="Class Diagram" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="class-diagram.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+
+            <!-- Component Diagram -->
+            <div class="diagram-card">
+                <h2>4️⃣ Component Architecture</h2>
+                <p>High-level system architecture showing components, layers, and their interactions.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="Component Diagram" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="component-diagram.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+
+            <!-- Activity Diagram -->
+            <div class="diagram-card">
+                <h2>5️⃣ Business Logic Flow</h2>
+                <p>Activity diagram showing user registration business logic with decision points and error paths.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="Activity Diagram" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="activity-diagram.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+
+            <!-- Database Schema -->
+            <div class="diagram-card">
+                <h2>6️⃣ Database Schema (ERD)</h2>
+                <p>Entity-Relationship Diagram showing database tables, constraints, indexes, and relationships.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="Database Schema" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="database-schema.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+
+            <!-- Deployment Diagram -->
+            <div class="diagram-card">
+                <h2>7️⃣ Deployment Architecture</h2>
+                <p>System deployment showing runtime components, configuration, and infrastructure.</p>
+                <img src="http://www.plantuml.com/plantuml/png/~1UDgCa9gKN18G0W1H1H0000" alt="Deployment Diagram" onclick="openModal(this.src)">
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/~1UDgCa9gKN18G0W1H1H0000" target="_blank" class="btn btn-primary">View in PlantUML</a>
+                    <a href="deployment-diagram.puml" download class="btn btn-secondary">Download Source</a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 Video Streaming API - Spring Boot 3.5.9 | Java 17</p>
+            <p>Created with PlantUML | Click any diagram to view full size</p>
+        </footer>
+    </div>
+
+    <!-- Modal for full-size images -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+
+    <script>
+        function openModal(src) {
+            document.getElementById('imageModal').style.display = 'block';
+            document.getElementById('modalImage').src = src;
+        }
+
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+

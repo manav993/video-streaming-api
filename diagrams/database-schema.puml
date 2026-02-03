@@ -1,0 +1,103 @@
+@startuml Database Schema
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title Video Streaming API - Database Schema (Entity Relationship Diagram)
+
+skinparam class {
+    BackgroundColor<<table>> LightYellow
+    BorderColor Black
+    ArrowColor Black
+}
+
+entity "users" <<table>> {
+    **Primary Key**
+    --
+    * id : BIGINT <<PK, AUTO_INCREMENT>>
+    --
+    **Columns**
+    --
+    * username : VARCHAR(50) <<NOT NULL, UNIQUE>>
+    * password_hash : VARCHAR(100) <<NOT NULL>>
+    * email : VARCHAR(254) <<NOT NULL, UNIQUE>>
+    * date_of_birth : DATE <<NOT NULL>>
+    credit_card_number : VARCHAR(16) <<UNIQUE, NULLABLE>>
+    --
+    **Constraints**
+    --
+    uq_users_username : UNIQUE(username)
+    uq_users_email : UNIQUE(email)
+    uq_users_credit_card : UNIQUE(credit_card_number)
+    chk_users_adult : CHECK(age >= 18)
+    --
+    **Indexes**
+    --
+    idx_users_email : INDEX(email)
+    idx_users_credit_card : INDEX(credit_card_number)
+}
+
+entity "payments" <<table>> {
+    **Primary Key**
+    --
+    * id : BIGINT <<PK, AUTO_INCREMENT>>
+    --
+    **Columns**
+    --
+    * user_id : BIGINT <<NOT NULL, FK>>
+    * credit_card_number : VARCHAR(16) <<NOT NULL>>
+    * amount : DECIMAL(12, 2) <<NOT NULL>>
+    * created_at : TIMESTAMP WITH TIME ZONE <<NOT NULL>>
+    --
+    **Constraints**
+    --
+    fk_payments_user : FOREIGN KEY(user_id) 
+                       REFERENCES users(id)
+                       ON DELETE CASCADE
+    chk_payments_amount_positive : CHECK(amount > 0)
+    --
+    **Indexes**
+    --
+    idx_payments_user_id : INDEX(user_id)
+    idx_payments_created_at : INDEX(created_at)
+    idx_payments_credit_card : INDEX(credit_card_number)
+}
+
+users ||--o{ payments : "1:N\nuser_id"
+
+note right of users
+  **Business Rules:**
+  • Username must be unique (case-insensitive)
+  • Email must be unique (case-insensitive)
+  • Credit card must be unique if provided
+  • User must be at least 18 years old
+  • Password stored as BCrypt hash
+  • Credit card is optional
+end note
+
+note right of payments
+  **Business Rules:**
+  • Each payment belongs to one user
+  • Amount must be positive (> 0)
+  • Amount stored as DECIMAL for precision
+  • Created timestamp in UTC
+  • Deleting user cascades to payments
+  • Credit card must exist in users table
+end note
+
+note bottom of users
+  **Sample Data:**
+  id | username | password_hash | email | date_of_birth | credit_card_number
+  1  | johndoe  | $2a$10$...   | john@example.com | 1990-01-15 | 1234567812345678
+  2  | janedoe  | $2a$10$...   | jane@example.com | 1985-05-20 | 9876543210987654
+end note
+
+note bottom of payments
+  **Sample Data:**
+  id | user_id | credit_card_number | amount | created_at
+  1  | 1       | 1234567812345678   | 9.99   | 2024-01-15T10:30:00Z
+  2  | 1       | 1234567812345678   | 14.99  | 2024-01-16T14:20:00Z
+  3  | 2       | 9876543210987654   | 29.99  | 2024-01-17T09:15:00Z
+end note
+
+@enduml
+

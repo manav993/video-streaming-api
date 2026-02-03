@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Streaming API - UML Diagrams</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .instructions h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+            color: #333;
+        }
+        
+        .instructions code {
+            background: #f7fafc;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #e53e3e;
+        }
+        
+        .diagram-list {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .diagram-list h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        
+        .diagram-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .diagram-item h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .diagram-item p {
+            color: #4a5568;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-secondary {
+            background: #48bb78;
+        }
+        
+        .btn-secondary:hover {
+            background: #38a169;
+        }
+        
+        .file-name {
+            font-family: 'Courier New', monospace;
+            background: #edf2f7;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #2d3748;
+        }
+        
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.9;
+        }
+        
+        .alert {
+            background: #fff5f5;
+            border: 1px solid #fc8181;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #742a2a;
+        }
+        
+        .alert strong {
+            color: #c53030;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Video Streaming API</h1>
+            <p class="subtitle">UML Diagrams & Architecture Documentation</p>
+        </header>
+        
+        <div class="instructions">
+            <h2>🚀 How to View Diagrams</h2>
+
+            <div class="alert">
+                <strong>⚠️ Note:</strong> This HTML file provides links to view diagrams online.
+                For the best experience, use the <strong>PlantUML Online Editor</strong> method below.
+            </div>
+
+            <ol>
+                <li><strong>Copy</strong> the content of any <code>.puml</code> file from the diagrams folder</li>
+                <li><strong>Go to</strong> <a href="http://www.plantuml.com/plantuml/uml/" target="_blank">PlantUML Online Editor</a></li>
+                <li><strong>Paste</strong> the content into the editor</li>
+                <li><strong>Download</strong> as PNG, SVG, or PDF</li>
+            </ol>
+        </div>
+
+        <div class="diagram-list">
+            <h2>📊 Available Diagrams (7 Total)</h2>
+
+            <!-- Diagram 1 -->
+            <div class="diagram-item">
+                <h3>1️⃣ User Registration Flow (Sequence Diagram)</h3>
+                <p>Complete sequence diagram showing user registration with validation, password hashing, credit card masking, and error handling.</p>
+                <p><strong>File:</strong> <span class="file-name">user-registration-sequence.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="user-registration-sequence.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+
+            <!-- Diagram 2 -->
+            <div class="diagram-item">
+                <h3>2️⃣ Payment Creation Flow (Sequence Diagram)</h3>
+                <p>Sequence diagram showing payment processing with credit card validation and error handling.</p>
+                <p><strong>File:</strong> <span class="file-name">payment-sequence.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="payment-sequence.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+
+            <!-- Diagram 3 -->
+            <div class="diagram-item">
+                <h3>3️⃣ Class Diagram</h3>
+                <p>Complete class structure showing all 28 classes across 9 packages with relationships and dependencies.</p>
+                <p><strong>File:</strong> <span class="file-name">class-diagram.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="class-diagram.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+
+            <!-- Diagram 4 -->
+            <div class="diagram-item">
+                <h3>4️⃣ Component Architecture</h3>
+                <p>High-level system architecture showing components, layers, technology stack, and their interactions.</p>
+                <p><strong>File:</strong> <span class="file-name">component-diagram.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="component-diagram.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+
+            <!-- Diagram 5 -->
+            <div class="diagram-item">
+                <h3>5️⃣ Business Logic Flow (Activity Diagram)</h3>
+                <p>Activity diagram showing user registration business logic with decision points and error paths.</p>
+                <p><strong>File:</strong> <span class="file-name">activity-diagram.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="activity-diagram.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+
+            <!-- Diagram 6 -->
+            <div class="diagram-item">
+                <h3>6️⃣ Database Schema (ERD)</h3>
+                <p>Entity-Relationship Diagram showing database tables, constraints, indexes, and relationships.</p>
+                <p><strong>File:</strong> <span class="file-name">database-schema.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="database-schema.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+
+            <!-- Diagram 7 -->
+            <div class="diagram-item">
+                <h3>7️⃣ Deployment Architecture</h3>
+                <p>System deployment showing runtime components, configuration, build tools, and infrastructure.</p>
+                <p><strong>File:</strong> <span class="file-name">deployment-diagram.puml</span></p>
+                <div class="buttons">
+                    <a href="http://www.plantuml.com/plantuml/uml/" target="_blank" class="btn btn-primary">Open PlantUML Editor</a>
+                    <a href="deployment-diagram.puml" download class="btn btn-secondary">Download .puml File</a>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>📚 Video Streaming API - Spring Boot 3.5.9 | Java 17</p>
+            <p>Created with PlantUML | 7 Professional UML Diagrams</p>
+        </footer>
+    </div>
+</body>
+</html>
+

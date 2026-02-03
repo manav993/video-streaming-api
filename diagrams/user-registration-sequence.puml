@@ -1,0 +1,107 @@
+@startuml User Registration Sequence Diagram
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+title User Registration Flow - Video Streaming API
+
+actor "Client" as Client
+participant "UserController" as Controller
+participant "UserService" as Service
+participant "InputSanitizer" as Sanitizer
+participant "UserMapper" as Mapper
+participant "PasswordEncoder" as Encoder
+participant "UserRepository" as Repository
+database "H2 Database" as DB
+participant "ApiExceptionHandler" as ExceptionHandler
+
+== Successful Registration ==
+
+Client -> Controller: POST /users\n{username, password, email, dob, creditCard}
+activate Controller
+
+Controller -> Controller: @Valid triggers\nJakarta Validation
+note right: Validates:\n- Username (3-50 chars, alphanumeric)\n- Password (8+ chars, complexity)\n- Email format\n- Date of birth (past date)\n- Credit card (16 digits)
+
+Controller -> Service: registerUser(request)
+activate Service
+
+Service -> Sanitizer: trim(username)
+activate Sanitizer
+Sanitizer --> Service: trimmed username
+deactivate Sanitizer
+
+Service -> Service: username.toLowerCase()
+
+Service -> Sanitizer: normalizeEmail(email)
+activate Sanitizer
+Sanitizer --> Service: normalized email
+deactivate Sanitizer
+
+Service -> Sanitizer: trim(creditCard)
+activate Sanitizer
+Sanitizer --> Service: trimmed creditCard
+deactivate Sanitizer
+
+Service -> Service: isAtLeast18YearsOld(dob)
+alt Age < 18
+    Service -> Service: throw UnderageException
+    Service --> ExceptionHandler: UnderageException
+    activate ExceptionHandler
+    ExceptionHandler --> Client: 403 Forbidden\n{"message": "User must be at least 18 years old"}
+    deactivate ExceptionHandler
+    deactivate Service
+    deactivate Controller
+else Age >= 18
+    Service -> Encoder: encode(password)
+    activate Encoder
+    Encoder --> Service: passwordHash
+    deactivate Encoder
+    
+    Service -> Mapper: toEntity(request, passwordHash)
+    activate Mapper
+    Mapper --> Service: User entity
+    deactivate Mapper
+    
+    Service -> Repository: save(user)
+    activate Repository
+    
+    Repository -> DB: INSERT INTO users\n(username, password_hash, email, date_of_birth, credit_card_number)
+    activate DB
+    
+    alt Duplicate Username/Email/CreditCard
+        DB --> Repository: DataIntegrityViolationException
+        Repository --> Service: DataIntegrityViolationException
+        Service --> ExceptionHandler: DataIntegrityViolationException
+        activate ExceptionHandler
+        ExceptionHandler -> ExceptionHandler: Check constraint name\n(uq_users_username, uq_users_email, uq_users_credit_card)
+        ExceptionHandler --> Client: 409 Conflict\n{"message": "Username/Email/Credit card already exists"}
+        deactivate ExceptionHandler
+        deactivate DB
+        deactivate Repository
+        deactivate Service
+        deactivate Controller
+    else Success
+        DB --> Repository: Saved User (with ID)
+        deactivate DB
+        Repository --> Service: User entity
+        deactivate Repository
+        
+        Service -> Mapper: toResponse(user)
+        activate Mapper
+        Mapper -> Mapper: CreditCardMasker.mask(creditCard)
+        note right: Masks credit card:\n1234567812345678 → ****5678
+        Mapper --> Service: UserResponse
+        deactivate Mapper
+        
+        Service --> Controller: UserResponse
+        deactivate Service
+        
+        Controller --> Client: 201 Created\n{id, username, email, dob, maskedCreditCard}
+        deactivate Controller
+    end
+end
+
+@enduml
+

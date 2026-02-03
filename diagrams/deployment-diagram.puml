@@ -1,0 +1,136 @@
+@startuml Deployment Diagram
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title Video Streaming API - Deployment Architecture
+
+node "Client Device" {
+    component "Web Browser" as Browser
+    component "Mobile App" as Mobile
+    component "API Client\n(Postman/curl)" as APIClient
+}
+
+node "Application Server\n(localhost:8082)" {
+    
+    artifact "video-streaming-api.jar" as JAR {
+        component "Spring Boot\nEmbedded Tomcat" as Tomcat
+        
+        package "Application Components" {
+            component "REST Controllers" as Controllers
+            component "Business Services" as Services
+            component "Data Repositories" as Repos
+            component "Exception Handlers" as Handlers
+        }
+        
+        component "Spring Data JPA" as JPA
+        component "Hibernate ORM" as Hibernate
+        component "Flyway Migrations" as Flyway
+        component "BCrypt Encoder" as BCrypt
+        component "Jakarta Validation" as Validation
+    }
+}
+
+database "H2 Database\n(File-based)" {
+    storage "./data/video-streaming-db.mv.db" as DBFile
+    
+    folder "Schema" {
+        file "users table" as UsersTable
+        file "payments table" as PaymentsTable
+        file "flyway_schema_history" as FlywayHistory
+    }
+}
+
+folder "Migration Scripts\n(src/main/resources/db/migration)" {
+    file "V1__create_users_table.sql" as V1
+    file "V2__create_payments_table.sql" as V2
+}
+
+folder "Configuration\n(src/main/resources)" {
+    file "application.properties" as AppProps
+}
+
+cloud "Build Tools" {
+    component "Gradle 8.14.3" as Gradle
+    component "JDK 17" as JDK
+}
+
+' Client connections
+Browser -down-> Tomcat : HTTP/REST\n(JSON)
+Mobile -down-> Tomcat : HTTP/REST\n(JSON)
+APIClient -down-> Tomcat : HTTP/REST\n(JSON)
+
+' Application internal connections
+Tomcat -down-> Controllers
+Controllers -down-> Services
+Services -down-> Repos
+Controllers .right.> Handlers
+Services .right.> Handlers
+
+' Data access
+Repos -down-> JPA
+JPA -down-> Hibernate
+Hibernate -down-> DBFile : JDBC
+
+' Migrations
+Flyway -down-> DBFile : Schema migrations
+Flyway .left.> V1 : reads
+Flyway .left.> V2 : reads
+
+' Configuration
+AppProps .up.> Tomcat : configures
+AppProps .up.> Hibernate : configures
+AppProps .up.> Flyway : configures
+
+' Database schema
+DBFile -down-> UsersTable
+DBFile -down-> PaymentsTable
+DBFile -down-> FlywayHistory
+
+' Build process
+Gradle .up.> JDK : uses
+Gradle .up.> JAR : builds
+
+note right of Tomcat
+  **Server Configuration:**
+  • Port: 8082
+  • Protocol: HTTP
+  • Format: JSON
+  • Embedded: Tomcat 10.x
+end note
+
+note right of DBFile
+  **Database Configuration:**
+  • Type: H2 (embedded)
+  • Mode: File-based
+  • Location: ./data/
+  • Console: http://localhost:8082/h2-console
+  • JDBC URL: jdbc:h2:file:./data/video-streaming-db
+end note
+
+note bottom of JAR
+  **Runtime Environment:**
+  • Java 17
+  • Spring Boot 3.5.9
+  • Packaging: Executable JAR
+  • Size: ~50 MB
+  • Startup: ~3-5 seconds
+end note
+
+note left of V1
+  **Migration V1:**
+  • Creates users table
+  • Adds unique constraints
+  • Adds age check constraint
+  • Creates indexes
+end note
+
+note left of V2
+  **Migration V2:**
+  • Creates payments table
+  • Adds foreign key to users
+  • Adds amount check constraint
+  • Creates indexes
+end note
+
+@enduml
+

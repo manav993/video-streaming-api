@@ -1,0 +1,98 @@
+@startuml Component Diagram - Error Scenario 3
+!theme plain
+skinparam backgroundColor #FFFFFF
+
+title User Registration - ERROR SCENARIO 3: Duplicate Username ❌
+
+skinparam component {
+    BackgroundColor<<controller>> LightBlue
+    BackgroundColor<<service>> LightGreen
+    BackgroundColor<<repository>> LightYellow
+    BackgroundColor<<database>> LightCoral
+    BackgroundColor<<exception>> LightPink
+}
+
+actor "Client" as Client
+
+package "Spring Boot Application" {
+    
+    component "UserController\n@RestController" <<controller>> as Controller
+    
+    component "UserService\n@Service" <<service>> as Service
+    
+    component "UserRepository\n@Repository" <<repository>> as Repository
+    
+    component "ApiExceptionHandler\n@RestControllerAdvice" <<exception>> as ExceptionHandler
+    
+    component "UserMapper\n@Component" as Mapper
+    
+    component "Utilities\n(Sanitizer, Encoder)" as Utils
+}
+
+database "H2 Database\nusers | payments" <<database>> as DB
+
+note top of Client
+  **ERROR SCENARIO 3:**
+  ❌ Duplicate Username
+  (User "johndoe" already exists)
+end note
+
+Client -down-> Controller : **[1] REQUEST**\nPOST /users\n{\n  "username": "johndoe",  ❌ Already exists!\n  "email": "different@example.com",\n  "password": "SecurePass123",\n  "dateOfBirth": "1990-01-01"\n}
+
+Controller -down-> Service : **[2] Call**\nregisterUser(request)\n✅ Validation passed
+
+Service -right-> Utils : **[3] Sanitize**\nusername: "johndoe" → "johndoe"\n✅ Inputs cleaned
+
+Service -down-> Service : **[4] Age Check**\nAge = 36\n✅ Age >= 18 (PASS)
+
+Service -down-> Mapper : **[5] Convert**\nDTO → Entity\n✅ Mapping successful
+
+Service -right-> Utils : **[6] Hash Password**\n✅ BCrypt hash created
+
+Service -down-> Repository : **[7] Save**\nsave(user)\n✅ Attempting to insert
+
+Repository -down-> DB : **[8] INSERT**\nINSERT INTO users (\n  username, email, ...\n)\nVALUES ('johndoe', ...)\n\n❌ CONSTRAINT VIOLATION!\nConstraint: uq_users_username
+
+DB -up-> Repository : **[9] Exception**\nDataIntegrityViolationException\nConstraint [uq_users_username] violated
+
+Repository -up-> Service : **[10] Exception**\nDataIntegrityViolationException\nbubbles up
+
+Service -up-> ExceptionHandler : **[11] Exception**\nDataIntegrityViolationException\nMessage contains "uq_users_username"
+
+ExceptionHandler -down-> ExceptionHandler : **[12] Parse Error**\nif (message.contains("uq_users_username")) {\n  return "Username already exists";\n}
+
+ExceptionHandler -up-> Client : **[13] ERROR RESPONSE**\n❌ 409 Conflict\n{\n  "message": "Username already exists"\n}
+
+note right of ExceptionHandler
+  **Error Type:** Database Constraint Violation
+  **HTTP Status:** 409 Conflict
+  **Constraint:** uq_users_username
+  **Handler:** ApiExceptionHandler
+  **Reason:** Duplicate username
+end note
+
+note bottom of DB
+  **Database State:**
+  ❌ INSERT rejected
+  ❌ Unique constraint violated
+  
+  **Existing Data:**
+  id=1, username="johndoe", ...
+  
+  **Attempted Insert:**
+  username="johndoe" ← DUPLICATE!
+end note
+
+note left of Service
+  **Flow Summary:**
+  ✅ 1. Validation passed
+  ✅ 2. Sanitization passed
+  ✅ 3. Age check passed
+  ✅ 4. Password hashed
+  ❌ 5. Database rejected (duplicate)
+  
+  **Error caught at database level**
+end note
+
+@enduml
+

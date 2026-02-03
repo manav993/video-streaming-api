@@ -1,0 +1,214 @@
+@startuml Class Diagram
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam classAttributeIconSize 0
+
+title Video Streaming API - Class Diagram
+
+package "Controller Layer" {
+    class UserController <<@RestController>> {
+        - userService: UserService
+        + registerUser(request: UserRegistrationRequest): UserResponse
+        + listUsers(creditCard: String): List<UserResponse>
+    }
+    
+    class PaymentController <<@RestController>> {
+        - paymentService: PaymentService
+        + createPayment(request: PaymentRequest): PaymentResponse
+    }
+}
+
+package "Service Layer" {
+    class UserService <<@Service>> {
+        - userRepository: UserRepository
+        - passwordEncoder: PasswordEncoder
+        - userMapper: UserMapper
+        - inputSanitizer: InputSanitizer
+        + registerUser(request: UserRegistrationRequest): UserResponse
+        + listUsers(creditCard: Optional<String>): List<UserResponse>
+        - isAtLeast18YearsOld(dob: LocalDate): boolean
+    }
+    
+    class PaymentService <<@Service>> {
+        - paymentRepository: PaymentRepository
+        - userRepository: UserRepository
+        - paymentMapper: PaymentMapper
+        + createPayment(request: PaymentRequest): PaymentResponse
+    }
+}
+
+package "Repository Layer" {
+    interface UserRepository <<interface>> {
+        + existsByUsername(username: String): boolean
+        + findByUsername(username: String): Optional<User>
+        + findByCreditCardNumber(cardNumber: String): Optional<User>
+        + findAllByCreditCardNumberIsNull(): List<User>
+        + findAllByCreditCardNumberIsNotNull(): List<User>
+    }
+    
+    interface PaymentRepository <<interface>> {
+        + findByUserId(userId: Long): List<Payment>
+    }
+    
+    interface JpaRepository<T, ID> <<interface>>
+}
+
+package "Model Layer" {
+    class User <<@Entity>> {
+        - id: Long
+        - username: String
+        - passwordHash: String
+        - email: String
+        - dateOfBirth: LocalDate
+        - creditCardNumber: String
+    }
+    
+    class Payment <<@Entity>> {
+        - id: Long
+        - userId: Long
+        - creditCardNumber: String
+        - amount: BigDecimal
+        - createdAt: Instant
+    }
+}
+
+package "DTO Layer" {
+    class UserRegistrationRequest <<record>> {
+        + username: String
+        + password: String
+        + email: String
+        + dateOfBirth: LocalDate
+        + creditCardNumber: String
+    }
+    
+    class UserResponse <<record>> {
+        + id: Long
+        + username: String
+        + email: String
+        + dateOfBirth: LocalDate
+        + creditCardNumber: String
+    }
+    
+    class PaymentRequest <<record>> {
+        + creditCardNumber: String
+        + amount: BigDecimal
+    }
+    
+    class PaymentResponse <<record>> {
+        + id: Long
+        + userId: Long
+        + creditCardNumber: String
+        + amount: BigDecimal
+        + createdAt: Instant
+    }
+}
+
+package "Mapper Layer" {
+    class UserMapper <<@Component>> {
+        + toResponse(user: User): UserResponse
+        + toEntity(request: UserRegistrationRequest, passwordHash: String): User
+        - normalizeUsername(username: String): String
+        - trimRequired(value: String): String
+        - trimToNull(value: String): String
+    }
+    
+    class PaymentMapper <<@Component>> {
+        + toResponse(payment: Payment): PaymentResponse
+        + toEntity(request: PaymentRequest, userId: Long): Payment
+    }
+}
+
+package "Utility Layer" {
+    class CreditCardMasker <<utility>> {
+        + {static} mask(cardNumber: String): String
+        + {static} getLastFourDigits(cardNumber: String): String
+    }
+    
+    class InputSanitizer <<@Component>> {
+        + trim(input: String): String
+        + normalizeEmail(email: String): String
+    }
+}
+
+package "Exception Layer" {
+    class ApiExceptionHandler <<@RestControllerAdvice>> {
+        + handleValidation(ex: MethodArgumentNotValidException): ResponseEntity<ApiError>
+        + handleUnderage(ex: UnderageException): ResponseEntity<ApiError>
+        + handleIntegrity(ex: DataIntegrityViolationException): ResponseEntity<ApiError>
+        + handleCardNotFound(ex: CreditCardNotFoundException): ResponseEntity<ApiError>
+        + handleInvalidFilter(ex: InvalidFilterException): ResponseEntity<ApiError>
+    }
+    
+    class ApiError <<record>> {
+        + message: String
+    }
+    
+    class UnderageException <<exception>>
+    class DuplicateUsernameException <<exception>>
+    class CreditCardNotFoundException <<exception>>
+    class InvalidFilterException <<exception>>
+}
+
+package "Configuration" {
+    class PasswordConfig <<@Configuration>> {
+        + passwordEncoder(): PasswordEncoder
+    }
+}
+
+' Relationships - Controller to Service
+UserController --> UserService
+PaymentController --> PaymentService
+
+' Relationships - Service to Repository
+UserService --> UserRepository
+PaymentService --> PaymentRepository
+PaymentService --> UserRepository
+
+' Relationships - Service to Mapper
+UserService --> UserMapper
+PaymentService --> PaymentMapper
+
+' Relationships - Service to Utility
+UserService --> InputSanitizer
+UserService --> PasswordConfig
+
+' Relationships - Mapper to Utility
+UserMapper --> CreditCardMasker
+
+' Relationships - Repository to Entity
+UserRepository --> User
+PaymentRepository --> Payment
+
+' Relationships - Repository inheritance
+UserRepository --|> JpaRepository
+PaymentRepository --|> JpaRepository
+
+' Relationships - Controller to DTO
+UserController ..> UserRegistrationRequest
+UserController ..> UserResponse
+PaymentController ..> PaymentRequest
+PaymentController ..> PaymentResponse
+
+' Relationships - Service to DTO
+UserService ..> UserRegistrationRequest
+UserService ..> UserResponse
+PaymentService ..> PaymentRequest
+PaymentService ..> PaymentResponse
+
+' Relationships - Mapper to DTO and Entity
+UserMapper ..> UserRegistrationRequest
+UserMapper ..> UserResponse
+UserMapper ..> User
+PaymentMapper ..> PaymentRequest
+PaymentMapper ..> PaymentResponse
+PaymentMapper ..> Payment
+
+' Relationships - Exception Handler
+ApiExceptionHandler ..> ApiError
+ApiExceptionHandler ..> UnderageException
+ApiExceptionHandler ..> DuplicateUsernameException
+ApiExceptionHandler ..> CreditCardNotFoundException
+ApiExceptionHandler ..> InvalidFilterException
+
+@enduml
+
